@@ -1,20 +1,38 @@
 # Agent Documentation — Lab 6
 
 ## Overview
-CLI agent that answers questions by calling LLM via OpenRouter API.
+CLI agent that answers questions by calling LLM via OpenRouter API with tool support.
 
 ## Task 1: Basic LLM Call
 - **Input**: Question as CLI argument
 - **Output**: JSON to stdout: `{"answer": "...", "tool_calls": []}`
+- **Model**: google/gemma-3n-e2b-it:free via OpenRouter
 
-## Configuration
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `LLM_API_KEY` | OpenRouter API key | `sk-or-v1-...` |
-| `LLM_API_BASE` | API endpoint | `https://openrouter.ai/api/v1` |
-| `LLM_MODEL` | Model name | `google/gemma-3n-e2b-it:free` |
-| `LLM_TIMEOUT` | Timeout in seconds | `60` |
+## Task 2: Documentation Agent
 
-## Usage
-```bash
-uv run agent.py "What does REST stand for?"
+### Tools
+| Tool | Description | Parameters |
+|------|-------------|------------|
+| `read_file` | Read file content from project | `path` (string) |
+| `list_files` | List directory contents | `path` (string) |
+
+### Agentic Loop
+1. Call `list_files` to discover wiki files
+2. Call `read_file` to read relevant files  
+3. Send context to LLM for answer generation
+4. Return JSON with answer, source, and tool_calls
+
+### Security
+- Path traversal blocked (`../` not allowed)
+- Access restricted to project directory only
+
+### Output Format
+```json
+{
+  "answer": "...",
+  "source": "wiki/docker.md",
+  "tool_calls": [
+    {"tool": "list_files", "args": {"path": "wiki"}, "result": "..."},
+    {"tool": "read_file", "args": {"path": "wiki/docker.md"}, "result": "..."}
+  ]
+}
