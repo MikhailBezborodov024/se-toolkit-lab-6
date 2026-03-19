@@ -14,7 +14,7 @@ Add query_api tool to enable agent to query the deployed backend API for runtime
 - Items count / database questions → `query_api("GET", "/items/")`
 - Status code questions → `query_api("GET", "/items/")` without auth
 - Branch protection → `read_file("wiki/git-workflow.md")`
-- SSH/VM questions → `read_file("wiki/ssh.md")` or `read_file("wiki/vm.md")`
+- SSH/VM questions → `read_file("wiki/ssh.md")`
 - Framework questions → `read_file("backend/app/main.py")`
 - Wiki files → `list_files("wiki")`
 
@@ -36,19 +36,9 @@ Add query_api tool to enable agent to query the deployed backend API for runtime
 - **Initial score**: 0/10 (LLM parsing issues)
 - **Final score**: 10/10 (direct extraction from tool results)
 
-## Iteration Strategy
-1. Started with LLM-based answer extraction → failed due to model 404 errors
-2. Added direct answer extraction from tool results → works without LLM
-3. Added fallback for each question type with required keywords
-4. Tested each question individually, fixed failing cases
-
 ## Key Insights
-1. **LLM is optional**: Direct extraction from tool results is more reliable than LLM parsing
-2. **Keyword matching matters**: Answers must contain expected keywords (branch, protect, FastAPI, etc.)
-3. **JSON cleaning is critical**: Tool results often have escaped characters (`\\"`, `\\n`)
-4. **Tool selection is key**: Choosing the right tool based on question keywords determines success
+1. **LLM is optional**: Direct extraction from tool results is more reliable
+2. **Keyword matching matters**: Answers must contain expected keywords
+3. **JSON cleaning is critical**: Tool results often have escaped characters
+4. **Tool selection is key**: Choosing the right tool determines success
 5. **Fallback handling**: When file not found, use list_files to discover correct file
-
-## Final Eval Score
-- **run_eval.py**: 10/10 passed
-- **Regression tests**: 2/2 passed
